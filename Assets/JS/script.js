@@ -277,6 +277,8 @@ if (menuToggle && navLinks) {
     navMap.forEach((elements, id) => {
       elements.forEach(el => el.classList.toggle('active', id === currentId));
     });
+
+    if (typeof window.portfolioMoveNavIndicator === 'function') window.portfolioMoveNavIndicator();
     ticking = false;
   }
 
@@ -606,4 +608,173 @@ if (backToTop) {
       }
     });
   }
+})();
+
+/* ========== Interaction Layer ========== */
+(function initInteractions() {
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+  /* ---------- toast ---------- */
+  const toastStack = document.getElementById('toastStack');
+
+  function toast(message, icon = 'fa-check') {
+    if (!toastStack) return;
+    const el = document.createElement('div');
+    el.className = 'toast';
+    const iconEl = document.createElement('i');
+    iconEl.className = `fas ${icon}`;
+    const textEl = document.createElement('span');
+    textEl.textContent = message;
+    el.append(iconEl, textEl);
+    toastStack.appendChild(el);
+    setTimeout(() => {
+      el.classList.add('leaving');
+      el.addEventListener('animationend', () => el.remove(), { once: true });
+    }, 2200);
+  }
+  window.portfolioToast = toast;
+
+  /* ---------- click ripple ---------- */
+  const rippleTargets = '.btn, .filter-btn, .skill-tab, .testimonial-btn, .sticky-btn, .nav-link';
+
+  document.addEventListener('pointerdown', (event) => {
+    if (reduceMotion) return;
+    const target = event.target.closest(rippleTargets);
+    if (!target) return;
+
+    const rect = target.getBoundingClientRect();
+    const size = Math.max(rect.width, rect.height) * 1.1;
+    const ripple = document.createElement('span');
+
+    ripple.className = 'ripple';
+    ripple.style.width = `${size}px`;
+    ripple.style.height = `${size}px`;
+    ripple.style.left = `${event.clientX - rect.left - size / 2}px`;
+    ripple.style.top = `${event.clientY - rect.top - size / 2}px`;
+
+    target.classList.add('ripple-host');
+    target.appendChild(ripple);
+    ripple.addEventListener('animationend', () => ripple.remove(), { once: true });
+  });
+
+  /* ---------- pointer spotlight on cards ---------- */
+  if (canHover && !reduceMotion) {
+    const glowTargets = document.querySelectorAll('.service-card, .project-card, .skill-card, .timeline-card, .contact-item');
+    glowTargets.forEach((card) => {
+      card.classList.add('glow-card');
+      card.addEventListener('pointermove', (event) => {
+        const rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${event.clientX - rect.left}px`);
+        card.style.setProperty('--my', `${event.clientY - rect.top}px`);
+      });
+    });
+  }
+
+  /* ---------- whole project card opens its live demo ---------- */
+  document.querySelectorAll('.project-card').forEach((card) => {
+    const primary = card.querySelector('.project-hover a[href]');
+    if (!primary) return;
+
+    card.classList.add('is-clickable');
+    card.addEventListener('click', (event) => {
+      if (event.target.closest('a, button')) return;
+      if (window.getSelection().toString()) return;
+      window.open(primary.getAttribute('href'), primary.getAttribute('target') || '_self', 'noopener');
+    });
+  });
+
+  /* ---------- copy to clipboard ---------- */
+  function legacyCopy(value) {
+    try {
+      const helper = document.createElement('textarea');
+      helper.value = value;
+      helper.setAttribute('readonly', '');
+      helper.style.position = 'fixed';
+      helper.style.top = '-9999px';
+      document.body.appendChild(helper);
+      helper.select();
+      helper.setSelectionRange(0, value.length);
+      const done = document.execCommand('copy');
+      helper.remove();
+      return done;
+    } catch (err) {
+      return false;
+    }
+  }
+
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const value = btn.getAttribute('data-copy');
+      const icon = btn.querySelector('i');
+      let settled = false;
+
+      const flash = (ok) => {
+        if (settled) return;
+        settled = true;
+        if (icon) icon.className = ok ? 'fas fa-check' : 'fas fa-times';
+        btn.classList.toggle('copied', ok);
+        toast(ok ? 'Email address copied' : 'Press and hold the address to copy', ok ? 'fa-check' : 'fa-circle-exclamation');
+        setTimeout(() => {
+          if (icon) icon.className = 'far fa-copy';
+          btn.classList.remove('copied');
+        }, 1800);
+      };
+
+      // synchronous path first so the feedback is instant in every browser
+      if (legacyCopy(value)) {
+        flash(true);
+        return;
+      }
+
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(value).then(() => flash(true)).catch(() => flash(false));
+        setTimeout(() => flash(false), 1500);
+        return;
+      }
+
+      flash(false);
+    });
+  });
+
+  /* ---------- images fade in when decoded ---------- */
+  document.querySelectorAll('.hero-avatar-img, .about-avatar-img').forEach((img) => {
+    if (img.complete && img.naturalWidth) {
+      img.classList.add('loaded');
+      return;
+    }
+    img.addEventListener('load', () => img.classList.add('loaded'), { once: true });
+    img.addEventListener('error', () => img.classList.add('loaded'), { once: true });
+  });
+
+  /* ---------- sliding active pill in the desktop nav ---------- */
+  const indicator = document.getElementById('navIndicator');
+  const navList = document.getElementById('navLinks');
+
+  function moveNavIndicator() {
+    if (!indicator || !navList) return;
+    const active = navList.querySelector('.nav-link.active:not(.nav-hire)');
+
+    if (!active || window.innerWidth < 900) {
+      indicator.classList.remove('ready');
+      return;
+    }
+
+    indicator.style.left = `${active.offsetLeft}px`;
+    indicator.style.width = `${active.offsetWidth}px`;
+    indicator.classList.add('ready');
+  }
+
+  window.portfolioMoveNavIndicator = moveNavIndicator;
+
+  let navResizeTimer;
+  window.addEventListener('resize', () => {
+    clearTimeout(navResizeTimer);
+    navResizeTimer = setTimeout(moveNavIndicator, 130);
+  });
+
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(moveNavIndicator);
+  }
+  moveNavIndicator();
 })();

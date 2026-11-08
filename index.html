@@ -26,6 +26,7 @@
         saved = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       }
       document.documentElement.setAttribute('data-theme', saved);
+      document.documentElement.classList.add('js');
     })();
   </script>
 </head>
@@ -45,6 +46,7 @@
         <span class="logo-text">Ali<span>Raza</span></span>
       </a>
       <ul class="nav-links" id="navLinks">
+        <li class="nav-indicator-wrap" aria-hidden="true"><span class="nav-indicator" id="navIndicator"></span></li>
         <li><a href="#hero" class="nav-link active">Home</a></li>
         <li><a href="#about" class="nav-link">About</a></li>
         <li><a href="#skills" class="nav-link">Skills</a></li>
@@ -516,6 +518,7 @@
                 <h4>Email</h4>
                 <a href="mailto:meharaliraza207333@gmail.com">meharaliraza207333@gmail.com</a>
               </div>
+              <button type="button" class="copy-btn" data-copy="meharaliraza207333@gmail.com" aria-label="Copy email address" title="Copy email address"><i class="far fa-copy"></i></button>
             </div>
             <div class="contact-item">
               <div class="contact-icon"><i class="fas fa-map-marker-alt"></i></div>
@@ -657,6 +660,8 @@
     </div>
     <div class="whatsapp-tooltip">Chat with me!</div>
   </button>
+
+  <div class="toast-stack" id="toastStack" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script src="Assets/JS/script.js"></script>
 </body>
