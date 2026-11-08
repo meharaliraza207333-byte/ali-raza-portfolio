@@ -1679,7 +1679,8 @@ body.menu-open .mobile-sticky-bar { transform: translateY(115%); }
     inset: auto;
     flex-direction: row;
     align-items: center;
-    gap: 2px;
+    flex-wrap: nowrap;
+    gap: 0;
     padding: 0;
     margin-left: auto;
     background: transparent;
@@ -1690,22 +1691,27 @@ body.menu-open .mobile-sticky-bar { transform: translateY(115%); }
     transform: none;
     box-shadow: none;
   }
+  .nav-links li { width: auto; }
   .nav-links li:last-child { margin-top: 0; }
   .nav-links .nav-link {
-    min-height: 40px;
-    padding: 0 14px;
+    min-height: 38px;
+    padding: 0 9px;
     border-radius: 999px;
-    font-size: 0.88rem;
+    font-size: 0.83rem;
     font-weight: 500;
     color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
   }
   .nav-link.active { background: var(--brand-soft); color: var(--text); }
   .nav-hire {
-    min-height: 42px;
-    margin: 0 0 0 6px;
-    padding: 0 20px;
-    font-size: 0.86rem;
+    flex-shrink: 0;
+    min-height: 38px;
+    margin: 0 0 0 8px;
+    padding: 0 14px;
+    font-size: 0.82rem;
     color: #fff;
+    white-space: nowrap;
   }
   .nav-extra { display: none; }
   .nav-actions { margin-left: 6px; }
@@ -1852,6 +1858,8 @@ body.menu-open .mobile-sticky-bar { transform: translateY(115%); }
 @media (min-width: 1100px) {
   .hero-container { gap: 72px; }
   .hero-name { font-size: 4.6rem; }
+  .nav-links .nav-link { padding: 0 13px; font-size: 0.88rem; min-height: 40px; }
+  .nav-hire { padding: 0 20px; font-size: 0.86rem; min-height: 40px; }
   .skills-grid { grid-template-columns: repeat(4, 1fr); }
   .portfolio-grid { gap: 22px; }
 }
