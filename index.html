@@ -6,20 +6,26 @@
   <meta name="description" content="Ali Raza is a Lahore-based junior full-stack web developer skilled in PHP, Laravel, WordPress, React, Next.js, JavaScript and responsive frontend development. Available for junior roles and freelance projects.">
   <meta name="keywords" content="Web Developer, PHP Developer, Laravel Developer, WordPress Developer, React Developer, Next.js Developer, Frontend Developer, Ali Raza">
   <meta name="author" content="Ali Raza">
+  <meta name="theme-color" content="#06070c">
+  <meta name="color-scheme" content="dark light">
   <meta property="og:title" content="Ali Raza | Web Developer">
   <meta property="og:description" content="Passionate about crafting beautiful, responsive, and user-friendly web experiences with PHP, Laravel, WordPress, React & Next.js.">
   <meta property="og:type" content="website">
   <link rel="icon" type="image/png" href="Assets/img/ali-raza-logo.png">
+  <link rel="apple-touch-icon" href="Assets/img/ali-raza-logo.png">
   <title>Ali Raza | Junior Full-Stack Web Developer</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
   <link rel="stylesheet" href="Assets/CSS/style.css">
   <script>
     (function () {
-      const savedTheme = localStorage.getItem('portfolio-theme') || 'dark';
-      document.documentElement.setAttribute('data-theme', savedTheme);
+      var saved = localStorage.getItem('portfolio-theme');
+      if (!saved) {
+        saved = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      document.documentElement.setAttribute('data-theme', saved);
     })();
   </script>
 </head>
@@ -47,13 +53,26 @@
         <li><a href="#reviews" class="nav-link">Reviews</a></li>
         <li><a href="#contact" class="nav-link">Contact</a></li>
         <li><a href="https://wa.me/923281132589" target="_blank" rel="noopener" class="nav-link nav-hire">Hire Me</a></li>
+        <li class="nav-extra">
+          <div class="nav-drawer-cta">
+            <a href="#contact" class="btn btn-primary btn-sm"><i class="fas fa-paper-plane"></i> Hire Me</a>
+            <a href="Assets/cv/ALI_Raza_CV_Corrected.pdf" download class="btn btn-outline btn-sm"><i class="fas fa-download"></i> CV</a>
+          </div>
+          <div class="nav-drawer-socials">
+            <a href="https://github.com/meharaliraza207333-byte/" target="_blank" rel="noopener" aria-label="GitHub"><i class="fab fa-github"></i></a>
+            <a href="https://www.linkedin.com/in/ali-raza-0301333a9/" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+            <a href="https://wa.me/923281132589" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fab fa-whatsapp"></i></a>
+            <a href="mailto:meharaliraza207333@gmail.com" aria-label="Email"><i class="fas fa-envelope"></i></a>
+          </div>
+          <p class="nav-drawer-note">Lahore, Pakistan &middot; Open to work</p>
+        </li>
       </ul>
       <div class="nav-actions">
-        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark mode">
+        <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle light and dark mode" aria-pressed="false">
           <i class="fas fa-sun theme-icon-light"></i>
           <i class="fas fa-moon theme-icon-dark"></i>
         </button>
-        <button class="menu-toggle" id="menuToggle" aria-label="Toggle Menu">
+        <button class="menu-toggle" id="menuToggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="navLinks">
           <span></span><span></span><span></span>
         </button>
       </div>
@@ -155,11 +174,11 @@
   <section id="skills" class="section skills-section">
     <div class="container">
       <h2 class="section-title reveal" data-kicker="My toolkit"><span>My</span> Skills</h2>
-      <div class="skills-tabs reveal">
-        <button class="skill-tab active" data-tab="frontend">Frontend</button>
-        <button class="skill-tab" data-tab="backend">Backend</button>
-        <button class="skill-tab" data-tab="cms">CMS / E-Commerce</button>
-        <button class="skill-tab" data-tab="tools">Tools</button>
+      <div class="skills-tabs reveal" role="tablist" aria-label="Skill categories">
+        <button class="skill-tab active" type="button" data-tab="frontend" role="tab" aria-selected="true" aria-controls="tab-frontend">Frontend</button>
+        <button class="skill-tab" type="button" data-tab="backend" role="tab" aria-selected="false" aria-controls="tab-backend">Backend</button>
+        <button class="skill-tab" type="button" data-tab="cms" role="tab" aria-selected="false" aria-controls="tab-cms">CMS / E-Commerce</button>
+        <button class="skill-tab" type="button" data-tab="tools" role="tab" aria-selected="false" aria-controls="tab-tools">Tools</button>
       </div>
       <div class="skills-panel active" id="tab-frontend">
         <div class="skills-grid">
@@ -250,11 +269,11 @@
       <h2 class="section-title reveal" data-kicker="Selected work" data-aos="fade-up"><span>My</span> Projects</h2>
       <p class="section-subtitle reveal" data-aos="fade-up" data-aos-delay="100">Explore my latest work with live demos and source code.</p>
       <div class="portfolio-filters reveal" data-aos="fade-up" data-aos-delay="150">
-        <button class="filter-btn active" data-filter="all">All</button>
-        <button class="filter-btn" data-filter="frontend">Frontend</button>
-        <button class="filter-btn" data-filter="php">PHP / Laravel</button>
-        <button class="filter-btn" data-filter="wordpress">WordPress</button>
-        <button class="filter-btn" data-filter="android">Android Apps</button>
+        <button class="filter-btn active" type="button" data-filter="all">All</button>
+        <button class="filter-btn" type="button" data-filter="frontend">Frontend</button>
+        <button class="filter-btn" type="button" data-filter="php">PHP / Laravel</button>
+        <button class="filter-btn" type="button" data-filter="wordpress">WordPress</button>
+        <button class="filter-btn" type="button" data-filter="android">Android Apps</button>
       </div>
       <div class="portfolio-grid" id="portfolioGrid">
         <article class="project-card reveal" data-aos="fade-up" data-category="frontend">
@@ -584,21 +603,25 @@
     <i class="fas fa-arrow-up"></i>
   </button>
 
-  <!-- Mobile Sticky Contact Bar -->
-  <div class="mobile-sticky-bar" id="mobileStickyBar" role="navigation" aria-label="Quick contact">
-    <a href="https://wa.me/923281132589" target="_blank" rel="noopener" class="sticky-btn sticky-whatsapp" aria-label="WhatsApp">
-      <i class="fab fa-whatsapp"></i>
-      <span>WhatsApp</span>
+  <!-- Mobile Bottom App Navigation -->
+  <nav class="mobile-sticky-bar" id="mobileStickyBar" aria-label="Mobile quick navigation">
+    <a href="#hero" class="sticky-btn active" data-nav="hero">
+      <i class="fas fa-house"></i>
+      <span>Home</span>
     </a>
-    <a href="mailto:meharaliraza207333@gmail.com" class="sticky-btn sticky-email" aria-label="Email">
-      <i class="fas fa-envelope"></i>
-      <span>Email</span>
+    <a href="#skills" class="sticky-btn" data-nav="skills">
+      <i class="fas fa-layer-group"></i>
+      <span>Skills</span>
     </a>
-    <a href="#contact" class="sticky-btn sticky-hire" aria-label="Hire Me">
-      <i class="fas fa-handshake"></i>
+    <a href="#portfolio" class="sticky-btn" data-nav="portfolio">
+      <i class="fas fa-diagram-project"></i>
+      <span>Projects</span>
+    </a>
+    <a href="#contact" class="sticky-btn sticky-cta" data-nav="contact">
+      <i class="fas fa-paper-plane"></i>
       <span>Hire Me</span>
     </a>
-  </div>
+  </nav>
 
   <!-- Floating WhatsApp Widget -->
   <div class="wa-chat-widget" id="waChatWidget">

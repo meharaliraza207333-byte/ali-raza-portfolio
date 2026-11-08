@@ -3,11 +3,20 @@
   const themeToggle = document.getElementById('themeToggle');
   const root = document.documentElement;
   const storageKey = 'portfolio-theme';
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+
+  function syncMeta(theme) {
+    if (metaTheme) metaTheme.setAttribute('content', theme === 'light' ? '#f6f7fc' : '#06070c');
+    if (themeToggle) themeToggle.setAttribute('aria-pressed', String(theme === 'light'));
+  }
 
   function setTheme(theme) {
     root.setAttribute('data-theme', theme);
     localStorage.setItem(storageKey, theme);
+    syncMeta(theme);
   }
+
+  syncMeta(root.getAttribute('data-theme') || 'dark');
 
   if (themeToggle) {
     themeToggle.addEventListener('click', () => {
@@ -25,15 +34,22 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
     const target = document.querySelector(targetId);
     if (!target) return;
     e.preventDefault();
-    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // defer one frame so an open mobile drawer can release the scroll lock first
+    requestAnimationFrame(() => {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      history.replaceState(null, '', targetId);
+    });
   });
 });
 
-/* ========== Particle Background ========== */
-(function initParticles() {
+/* ========== Particle Background — Gradient Mesh Orbs ========== */
+(function initOrbs() {
   const canvas = document.getElementById('particles');
+  if (!canvas) return;
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (reduceMotion) { canvas.style.display = 'none'; return; }
+
   const ctx = canvas.getContext('2d');
-  let particles = [];
   let w, h;
 
   function resize() {
@@ -43,62 +59,83 @@ document.querySelectorAll('a[href^="#"]').forEach(anchor => {
   resize();
   window.addEventListener('resize', resize);
 
-  class Particle {
-    constructor() { this.reset(); }
+  const orbs = [];
+  const palette = [
+    { r: 124, g: 108, b: 255, a: 0.10 },   // brand violet
+    { r: 34, g: 211, b: 238, a: 0.07 },    // cyan
+    { r: 255, g: 138, b: 76, a: 0.05 },    // warm accent
+    { r: 124, g: 108, b: 255, a: 0.06 },
+    { r: 34, g: 211, b: 238, a: 0.05 },
+  ];
+  // fewer orbs on phones keeps scrolling smooth
+  const colors = palette.slice(0, window.innerWidth < 768 ? 3 : palette.length);
+
+  class Orb {
+    constructor(color) {
+      this.color = color;
+      this.reset();
+    }
     reset() {
       this.x = Math.random() * w;
       this.y = Math.random() * h;
-      this.size = Math.random() * 2 + 0.5;
-      this.speedX = (Math.random() - 0.5) * 0.4;
-      this.speedY = (Math.random() - 0.5) * 0.4;
-      this.opacity = Math.random() * 0.5 + 0.1;
+      this.radius = Math.random() * 300 + 150;
+      this.speedX = (Math.random() - 0.5) * 0.3;
+      this.speedY = (Math.random() - 0.5) * 0.3;
+      this.phase = Math.random() * Math.PI * 2;
     }
-    update() {
-      this.x += this.speedX;
-      this.y += this.speedY;
-      if (this.x < 0 || this.x > w || this.y < 0 || this.y > h) this.reset();
+    update(time) {
+      this.x += this.speedX + Math.sin(time * 0.001 + this.phase) * 0.2;
+      this.y += this.speedY + Math.cos(time * 0.0008 + this.phase) * 0.2;
+      if (this.x < -this.radius) this.x = w + this.radius;
+      if (this.x > w + this.radius) this.x = -this.radius;
+      if (this.y < -this.radius) this.y = h + this.radius;
+      if (this.y > h + this.radius) this.y = -this.radius;
     }
     draw() {
+      const gradient = ctx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.radius);
+      gradient.addColorStop(0, `rgba(${this.color.r}, ${this.color.g}, ${this.color.b}, ${this.color.a})`);
+      gradient.addColorStop(1, `rgba(${this.color.r}, ${this.color.g}, ${this.color.b}, 0)`);
+      ctx.fillStyle = gradient;
       ctx.beginPath();
-      ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-      ctx.fillStyle = `rgba(124, 58, 237, ${this.opacity})`;
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
       ctx.fill();
     }
   }
 
-  const count = Math.min(Math.floor((w * h) / 12000), 120);
-  for (let i = 0; i < count; i++) particles.push(new Particle());
+  colors.forEach(c => orbs.push(new Orb(c)));
 
-  function connectParticles() {
-    for (let a = 0; a < particles.length; a++) {
-      for (let b = a + 1; b < particles.length; b++) {
-        const dx = particles[a].x - particles[b].x;
-        const dy = particles[a].y - particles[b].y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 120) {
-          ctx.beginPath();
-          ctx.strokeStyle = `rgba(6, 182, 212, ${0.08 * (1 - dist / 120)})`;
-          ctx.lineWidth = 0.5;
-          ctx.moveTo(particles[a].x, particles[a].y);
-          ctx.lineTo(particles[b].x, particles[b].y);
-          ctx.stroke();
-        }
-      }
+  let rafId = null;
+
+  function animate(time) {
+    ctx.clearRect(0, 0, w, h);
+    orbs.forEach(orb => {
+      orb.update(time);
+      orb.draw();
+    });
+    rafId = requestAnimationFrame(animate);
+  }
+
+  function start() {
+    if (rafId === null) rafId = requestAnimationFrame(animate);
+  }
+
+  function stop() {
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
     }
   }
 
-  function animate() {
-    ctx.clearRect(0, 0, w, h);
-    particles.forEach(p => { p.update(); p.draw(); });
-    connectParticles();
-    requestAnimationFrame(animate);
-  }
-  animate();
+  document.addEventListener('visibilitychange', () => {
+    document.hidden ? stop() : start();
+  });
+
+  start();
 })();
 
 /* ========== Typing Animation ========== */
 (function initTyping() {
-  const titles = ['Web Developer', 'PHP / Laravel Developer', 'WordPress Developer', 'React / Next.js Developer', 'Frontend Developer'];
+  const titles = ['Full-Stack Developer', 'PHP & Laravel Expert', 'WordPress Specialist', 'React & Next.js Dev', 'UI/UX Enthusiast'];
   const el = document.getElementById('typedText');
   if (!el) return;
   let titleIndex = 0;
@@ -165,82 +202,119 @@ if (menuToggle && navLinks) {
     navLinks.classList.remove('open');
     document.body.classList.remove('menu-open');
     menuToggle.setAttribute('aria-expanded', 'false');
+    menuToggle.setAttribute('aria-label', 'Open menu');
+  };
+
+  const openMenu = () => {
+    menuToggle.classList.add('active');
+    navLinks.classList.add('open');
+    document.body.classList.add('menu-open');
+    menuToggle.setAttribute('aria-expanded', 'true');
+    menuToggle.setAttribute('aria-label', 'Close menu');
   };
 
   menuToggle.setAttribute('aria-expanded', 'false');
   menuToggle.setAttribute('aria-controls', 'navLinks');
 
   menuToggle.addEventListener('click', () => {
-    const isOpen = navLinks.classList.toggle('open');
-    menuToggle.classList.toggle('active', isOpen);
-    document.body.classList.toggle('menu-open', isOpen);
-    menuToggle.setAttribute('aria-expanded', String(isOpen));
+    navLinks.classList.contains('open') ? closeMenu() : openMenu();
   });
 
-  navLinks.querySelectorAll('.nav-link').forEach(link => {
+  // any link inside the drawer (nav links, CTAs, socials) dismisses it
+  navLinks.querySelectorAll('a').forEach(link => {
     link.addEventListener('click', closeMenu);
-  });
-
-  document.addEventListener('click', (event) => {
-    if (navLinks.classList.contains('open') && !navLinks.contains(event.target) && !menuToggle.contains(event.target)) closeMenu();
   });
 
   document.addEventListener('keydown', (event) => {
     if (event.key === 'Escape') closeMenu();
   });
 
+  let resizeTimer;
   window.addEventListener('resize', () => {
-    if (window.innerWidth > 768) closeMenu();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (window.innerWidth >= 900) closeMenu();
+    }, 120);
   });
 }
 
 /* ========== Active Nav Link on Scroll ========== */
-const sections = document.querySelectorAll('section[id]');
-function highlightNav() {
-  const scrollY = window.scrollY + 100;
-  sections.forEach(section => {
-    const top = section.offsetTop;
-    const height = section.offsetHeight;
-    const id = section.getAttribute('id');
-    const link = document.querySelector(`.nav-link[href="#${id}"]`);
-    if (link) {
-      if (scrollY >= top && scrollY < top + height) {
-        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-        link.classList.add('active');
-      }
-    }
+(function initScrollSpy() {
+  const sections = Array.from(document.querySelectorAll('section[id]'));
+  if (!sections.length) return;
+
+  const navMap = new Map();
+  document.querySelectorAll('.nav-link[href^="#"]').forEach(link => {
+    navMap.set(link.getAttribute('href').slice(1), [link]);
   });
-}
-window.addEventListener('scroll', highlightNav);
+  document.querySelectorAll('.sticky-btn[data-nav]').forEach(btn => {
+    const id = btn.getAttribute('data-nav');
+    if (!navMap.has(id)) navMap.set(id, []);
+    navMap.get(id).push(btn);
+  });
+
+  let ticking = false;
+
+  function highlightNav() {
+    const probe = window.scrollY + (window.innerHeight * 0.28);
+    let currentId = null;
+
+    sections.forEach(section => {
+      if (probe >= section.offsetTop && probe < section.offsetTop + section.offsetHeight) {
+        currentId = section.id;
+      }
+    });
+
+    if (!currentId) {
+      // past the last section (footer) — keep the closest section above highlighted
+      const passed = sections.filter(section => section.offsetTop <= probe);
+      currentId = passed.length ? passed[passed.length - 1].id : 'hero';
+    }
+
+    if (!currentId) return;
+
+    document.querySelectorAll('.nav-link.active').forEach(l => l.classList.remove('active'));
+    navMap.forEach((elements, id) => {
+      elements.forEach(el => el.classList.toggle('active', id === currentId));
+    });
+    ticking = false;
+  }
+
+  window.addEventListener('scroll', () => {
+    if (!ticking) {
+      requestAnimationFrame(highlightNav);
+      ticking = true;
+    }
+  }, { passive: true });
+
+  highlightNav();
+})();
 
 /* ========== Scroll Reveal ========== */
 const revealElements = document.querySelectorAll('.reveal');
 const revealObserver = new IntersectionObserver((entries) => {
-  entries.forEach((entry, index) => {
+  entries.forEach((entry) => {
     if (entry.isIntersecting) {
-      setTimeout(() => {
-        entry.target.classList.add('active');
-      }, index * 100);
+      // Find all reveal siblings in the same parent for staggering
+      const parent = entry.target.parentElement;
+      const siblings = parent ? parent.querySelectorAll('.reveal') : [entry.target];
+      let delay = 0;
+      siblings.forEach(sib => {
+        if (sib === entry.target || !sib.classList.contains('active')) {
+          // Only apply stagger to unrevealed items
+        }
+      });
+      entry.target.style.transitionDelay = '0s';
+      entry.target.classList.add('active');
       revealObserver.unobserve(entry.target);
     }
   });
-}, { threshold: 0.15 });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
 
-revealElements.forEach(el => revealObserver.observe(el));
-
-/* ========== Animated Skill Bars ========== */
-const skillCards = document.querySelectorAll('.skill-progress');
-const skillObserver = new IntersectionObserver((entries) => {
-  entries.forEach(entry => {
-    if (entry.isIntersecting) {
-      const width = entry.target.getAttribute('data-width');
-      entry.target.style.width = width + '%';
-      skillObserver.unobserve(entry.target);
-    }
-  });
-}, { threshold: 0.3 });
-
-skillCards.forEach(bar => skillObserver.observe(bar));
+revealElements.forEach((el, index) => {
+  el.style.transitionDelay = `${(index % 4) * 0.1}s`;
+  revealObserver.observe(el);
+});
 
 /* ========== Counter Animation ========== */
 const counters = document.querySelectorAll('.stat-number');
@@ -249,15 +323,19 @@ const counterObserver = new IntersectionObserver((entries) => {
     if (entry.isIntersecting) {
       const target = parseInt(entry.target.getAttribute('data-count'));
       let count = 0;
-      const increment = Math.ceil(target / 40);
-      const timer = setInterval(() => {
-        count += increment;
-        if (count >= target) {
-          count = target;
-          clearInterval(timer);
-        }
+      const duration = 1500;
+      const start = performance.now();
+      
+      function animate(now) {
+        const elapsed = now - start;
+        const progress = Math.min(elapsed / duration, 1);
+        // Ease out cubic
+        const eased = 1 - Math.pow(1 - progress, 3);
+        count = Math.round(target * eased);
         entry.target.textContent = count;
-      }, 40);
+        if (progress < 1) requestAnimationFrame(animate);
+      }
+      requestAnimationFrame(animate);
       counterObserver.unobserve(entry.target);
     }
   });
@@ -294,15 +372,16 @@ counters.forEach(c => counterObserver.observe(c));
   const nextBtn = document.getElementById('testimonialNext');
   if (!track || !dotsContainer) return;
 
-  const slides = track.querySelectorAll('.testimonial-card');
+  const slides = Array.from(track.querySelectorAll('.testimonial-card'));
   let currentIndex = 0;
-  let autoTimer;
+  let autoTimer = null;
 
   slides.forEach((_, index) => {
     const dot = document.createElement('button');
+    dot.type = 'button';
     dot.className = 'testimonial-dot' + (index === 0 ? ' active' : '');
     dot.setAttribute('aria-label', `Go to review ${index + 1}`);
-    dot.addEventListener('click', () => goToSlide(index));
+    dot.addEventListener('click', () => { goToSlide(index); resetAutoPlay(); });
     dotsContainer.appendChild(dot);
   });
 
@@ -310,23 +389,69 @@ counters.forEach(c => counterObserver.observe(c));
 
   function goToSlide(index) {
     currentIndex = (index + slides.length) % slides.length;
+    // one card === 100% of the track width, so percent keeps it pixel-accurate
     track.style.transform = `translateX(-${currentIndex * 100}%)`;
     dots.forEach((dot, i) => dot.classList.toggle('active', i === currentIndex));
   }
 
   function startAutoPlay() {
-    autoTimer = setInterval(() => goToSlide(currentIndex + 1), 5000);
+    stopAutoPlay();
+    autoTimer = setInterval(() => goToSlide(currentIndex + 1), 5200);
+  }
+
+  function stopAutoPlay() {
+    if (autoTimer) clearInterval(autoTimer);
+    autoTimer = null;
   }
 
   function resetAutoPlay() {
-    clearInterval(autoTimer);
-    startAutoPlay();
+    if (window.matchMedia('(hover: hover)').matches) startAutoPlay();
   }
 
   if (prevBtn) prevBtn.addEventListener('click', () => { goToSlide(currentIndex - 1); resetAutoPlay(); });
   if (nextBtn) nextBtn.addEventListener('click', () => { goToSlide(currentIndex + 1); resetAutoPlay(); });
 
-  startAutoPlay();
+  /* touch swipe */
+  let startX = 0;
+  let startY = 0;
+  let deltaX = 0;
+  let swiping = false;
+
+  track.addEventListener('touchstart', (e) => {
+    const touch = e.touches[0];
+    startX = touch.clientX;
+    startY = touch.clientY;
+    deltaX = 0;
+    swiping = false;
+    stopAutoPlay();
+  }, { passive: true });
+
+  track.addEventListener('touchmove', (e) => {
+    const touch = e.touches[0];
+    const dx = touch.clientX - startX;
+    const dy = touch.clientY - startY;
+    if (!swiping && Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) swiping = true;
+    if (swiping) deltaX = dx;
+  }, { passive: true });
+
+  track.addEventListener('touchend', () => {
+    if (swiping && Math.abs(deltaX) > 45) {
+      goToSlide(deltaX < 0 ? currentIndex + 1 : currentIndex - 1);
+    }
+    swiping = false;
+    deltaX = 0;
+  });
+
+  /* keyboard support */
+  track.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') goToSlide(currentIndex + 1);
+    if (e.key === 'ArrowLeft') goToSlide(currentIndex - 1);
+  });
+
+  window.addEventListener('resize', () => goToSlide(currentIndex));
+  document.addEventListener('visibilitychange', () => document.hidden ? stopAutoPlay() : startAutoPlay());
+
+  if (window.matchMedia('(hover: hover)').matches) startAutoPlay();
 })();
 
 /* ========== Back to Top ========== */
@@ -381,51 +506,57 @@ if (backToTop) {
   const panels = document.querySelectorAll('.skills-panel');
   if (!tabs.length || !panels.length) return;
 
+  // feed each bar its target width so CSS can animate it
+  document.querySelectorAll('.skill-progress').forEach(bar => {
+    const width = bar.getAttribute('data-width');
+    if (width) bar.style.setProperty('--w', `${width}%`);
+  });
+
   tabs.forEach(tab => {
     tab.addEventListener('click', () => {
       const target = tab.getAttribute('data-tab');
 
-      // Update active tab button
-      tabs.forEach(t => t.classList.remove('active'));
-      tab.classList.add('active');
-
-      // Update visible tab panel
-      panels.forEach(panel => {
-        if (panel.getAttribute('id') === `tab-${target}`) {
-          panel.classList.add('active');
-          // Re-trigger progress bar animations inside the active panel
-          const progresses = panel.querySelectorAll('.skill-progress');
-          progresses.forEach(progress => {
-            const width = progress.getAttribute('data-width');
-            progress.style.width = '0%';
-            setTimeout(() => {
-              progress.style.width = width + '%';
-            }, 50);
-          });
-        } else {
-          panel.classList.remove('active');
-        }
+      tabs.forEach(t => {
+        t.classList.remove('active');
+        t.setAttribute('aria-selected', 'false');
       });
+      tab.classList.add('active');
+      tab.setAttribute('aria-selected', 'true');
+
+      panels.forEach(panel => {
+        panel.classList.toggle('active', panel.getAttribute('id') === `tab-${target}`);
+      });
+
+      tab.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     });
   });
 })();
 
-/* ========== Mobile Sticky Contact Bar Scroll Logic ========== */
+/* ========== Mobile Bottom App Nav ========== */
 (function initMobileStickyBar() {
   const bar = document.getElementById('mobileStickyBar');
   if (!bar) return;
 
+  let lastY = window.scrollY;
+  let ticking = false;
+
+  function update() {
+    const y = window.scrollY;
+    const goingDown = y > lastY && y > 220;
+    // keep the bar available when the user is near the end of the page
+    const nearBottom = y + window.innerHeight >= document.documentElement.scrollHeight - 120;
+
+    bar.classList.toggle('nav-hidden', goingDown && !nearBottom);
+    lastY = y;
+    ticking = false;
+  }
+
   window.addEventListener('scroll', () => {
-    if (window.innerWidth <= 768) {
-      if (window.scrollY > 300) {
-        bar.classList.add('visible');
-      } else {
-        bar.classList.remove('visible');
-      }
-    } else {
-      bar.classList.remove('visible');
+    if (!ticking) {
+      requestAnimationFrame(update);
+      ticking = true;
     }
-  });
+  }, { passive: true });
 })();
 
 /* ========== WhatsApp Chat Widget Logic ========== */
@@ -476,4 +607,3 @@ if (backToTop) {
     });
   }
 })();
-
