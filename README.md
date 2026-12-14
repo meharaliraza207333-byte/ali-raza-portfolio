@@ -1,6 +1,6 @@
 # Ali Raza Portfolio
 
-The portfolio runs on the Next.js App Router with React. Page content stays in `index.html` and styles in `Assets/CSS/style.css`. A React client component loads the existing browser interactions from `Assets/JS/script.js`.
+The portfolio uses the Next.js App Router and React components. The responsive layout and interactive navigation, theme toggle and project filters live in `app/home-page.tsx` and `app/globals.css`.
 
 ## Run locally
 
