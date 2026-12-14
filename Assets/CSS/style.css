@@ -1897,6 +1897,39 @@ body.menu-open .mobile-sticky-bar { transform: translateY(115%); }
   .skill-card:hover { transform: none; }
 }
 
+/* ========== Compact phones ========== */
+@media (max-width: 559px) {
+  html, body { max-width: 100%; overflow-x: clip; }
+  .container { padding-inline: 16px; }
+  .section { padding-block: 64px; }
+  .hero-section { min-height: auto; padding: calc(var(--header-h) + 40px) 0 54px; }
+  .hero-container { gap: 30px; }
+  .hero-content { min-width: 0; }
+  .hero-name { font-size: clamp(2.65rem, 13vw, 4rem); }
+  .hero-title-wrapper { flex-wrap: wrap; justify-content: center; min-height: 2.2em; }
+  .hero-description, .about-content p, .service-card p { overflow-wrap: anywhere; }
+  .hero-badges, .portfolio-filters, .skills-tabs {
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scrollbar-width: none;
+  }
+  .hero-badges { gap: 8px; }
+  .hero-badge, .filter-btn, .skill-tab { flex: 0 0 auto; }
+  .hero-buttons { grid-template-columns: 1fr; gap: 10px; }
+  .hero-buttons .btn, .hero-buttons .btn-primary { grid-column: auto; min-height: 48px; }
+  .hero-avatar-ring { width: min(72vw, 280px); }
+  .about-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .stat-item { padding: 14px 6px; }
+  .stat-label { font-size: 0.68rem; }
+  .skills-grid, .services-grid, .portfolio-grid { grid-template-columns: minmax(0, 1fr); }
+  .project-card, .service-card, .skill-card, .contact-form { min-width: 0; }
+  .contact-form { padding: 16px; }
+  .contact-form input, .contact-form textarea, .contact-form select { min-width: 0; max-width: 100%; }
+  .mobile-sticky-bar { padding-bottom: var(--safe-b); }
+  .wa-chat-widget { width: min(350px, calc(100vw - 28px)); right: 14px; left: auto; }
+}
+
 /* print */
 @media print {
   .navbar, .mobile-sticky-bar, .whatsapp-floating-btn, .wa-chat-widget,
