@@ -10,7 +10,7 @@ A modern, mobile-first, and client-focused developer portfolio built with **HTML
 
 - ⚡ **Mobile-First Design** — Fully responsive from 360px to 1440px+
 - 🎨 **Premium Dark UI** — Deep dark theme with indigo/teal accent palette
-- 💬 **WhatsApp Live-Chat Widget** — Floating chat button with popup widget
+- 💬 **WhatsApp** — Floating button opens a direct chat with Ali
 - 📱 **Mobile Sticky Contact Bar** — Quick WhatsApp, Email & Hire Me bar
 - 🗂️ **Tabbed Skills Section** — Frontend, Backend, CMS/E-Commerce, Tools
 - 🛠️ **7 Services** — Including WooCommerce & Bug Fixing/Maintenance
@@ -28,7 +28,7 @@ A modern, mobile-first, and client-focused developer portfolio built with **HTML
 |---|---|
 | HTML5 | Structure & Semantic Markup |
 | CSS3 | Styling, Animations, Responsive Design |
-| Vanilla JavaScript | Interactivity, Tabs, WhatsApp Widget |
+| Vanilla JavaScript | Interactivity, Tabs |
 | Font Awesome | Icons |
 | Google Fonts (Inter + Outfit) | Typography |
 | AOS.js | Scroll Animations |

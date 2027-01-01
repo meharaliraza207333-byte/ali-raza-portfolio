@@ -1,38 +1,27 @@
 import type { Metadata } from "next";
+import "@fontsource-variable/manrope/index.css";
+import "@fontsource-variable/space-grotesk/index.css";
+import "@fontsource/instrument-serif/latin-400-italic.css";
+import "@fontsource/caveat/latin-600.css";
 import "./globals.css";
+import "./showcase.css";
 
 export const metadata: Metadata = {
-  title: "Ali Raza | Full Stack Developer",
-  description:
-    "Ali Raza is a Lahore-based Full Stack Developer building responsive web experiences with React, Next.js, PHP, Laravel, and WordPress.",
+  title: "Ali Raza | Full Stack Developer in Lahore",
+  description: "Explore Ali Raza’s web apps, stores and business websites. Full stack development with Next.js, React, Laravel and WordPress in Lahore, Pakistan.",
   applicationName: "Ali Raza Portfolio",
-  icons: {
-    icon: "/Assets/img/ali-raza-logo.png",
-    apple: "/Assets/img/ali-raza-logo.png",
-  },
 };
 
-const themeScript = `(() => {
-  try {
-    const saved = localStorage.getItem('portfolio-theme');
-    const theme = saved === 'dark' ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', theme);
-    document.documentElement.classList.add('js');
-  } catch {
-    document.documentElement.setAttribute('data-theme', 'light');
+const themeScript = `try {
+  if (localStorage.getItem('portfolio-theme') === 'dark') {
+    document.documentElement.dataset.theme = 'dark';
   }
-})();`;
+} catch {}`;
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <head>
-        <meta name="theme-color" content="#f6f6f1" />
-        <meta name="color-scheme" content="dark light" />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <script dangerouslySetInnerHTML={{ __html: themeScript }} />
-      </head>
+      <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>{children}</body>
     </html>
   );

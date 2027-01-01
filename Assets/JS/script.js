@@ -467,41 +467,6 @@ if (backToTop) {
   });
 }
 
-/* ========== Contact Form ========== */
-(function initContactForm() {
-  const contactForm = document.getElementById('contactForm');
-  const formStatus = document.getElementById('formStatus');
-  const formNext = document.getElementById('formNext');
-  const FORM_EMAIL = 'meharaliraza207333@gmail.com';
-
-  if (formNext) {
-    const returnUrl = `${window.location.origin}${window.location.pathname}?sent=1#contact`;
-    formNext.value = returnUrl;
-  }
-
-  if (new URLSearchParams(window.location.search).get('sent') === '1') {
-    if (formStatus) {
-      formStatus.textContent = 'Thank you! Your message was sent successfully.';
-      formStatus.className = 'form-status success';
-    }
-    history.replaceState(null, '', `${window.location.pathname}#contact`);
-  }
-
-  if (!contactForm) return;
-
-  contactForm.addEventListener('submit', (e) => {
-    const btn = contactForm.querySelector('button[type="submit"]');
-    if (btn) {
-      btn.disabled = true;
-      btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
-    }
-    if (formStatus) {
-      formStatus.textContent = 'Sending your message...';
-      formStatus.className = 'form-status';
-    }
-  });
-})();
-
 /* ========== Skills Tabs Switching ========== */
 (function initSkillsTabs() {
   const tabs = document.querySelectorAll('.skill-tab');
@@ -559,55 +524,6 @@ if (backToTop) {
       ticking = true;
     }
   }, { passive: true });
-})();
-
-/* ========== WhatsApp Chat Widget Logic ========== */
-(function initWhatsAppWidget() {
-  const toggleBtn = document.getElementById('waToggleBtn');
-  const widget = document.getElementById('waChatWidget');
-  const closeBtn = document.getElementById('waChatClose');
-  const sendBtn = document.getElementById('waChatSend');
-  const input = document.getElementById('waChatInput');
-
-  if (!toggleBtn || !widget) return;
-
-  toggleBtn.addEventListener('click', () => {
-    widget.classList.toggle('active');
-    const badge = toggleBtn.querySelector('.whatsapp-badge');
-    if (badge) badge.style.display = 'none';
-  });
-
-  if (closeBtn) {
-    closeBtn.addEventListener('click', () => {
-      widget.classList.remove('active');
-    });
-  }
-
-  function sendMsg() {
-    const text = input.value.trim();
-    const phone = '923281132589';
-    let url = `https://wa.me/${phone}`;
-    if (text) {
-      url += `?text=${encodeURIComponent(text)}`;
-    } else {
-      url += `?text=${encodeURIComponent("Hello! I visited your portfolio and I'm interested in working with you.")}`;
-    }
-    window.open(url, '_blank');
-    input.value = '';
-    widget.classList.remove('active');
-  }
-
-  if (sendBtn) {
-    sendBtn.addEventListener('click', sendMsg);
-  }
-
-  if (input) {
-    input.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') {
-        sendMsg();
-      }
-    });
-  }
 })();
 
 /* ========== Interaction Layer ========== */
