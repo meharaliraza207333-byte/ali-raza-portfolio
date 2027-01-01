@@ -6,6 +6,6 @@ A dramatic hero art asset for a high-end developer studio. Square image, photore
 
 ## Portrait
 
-The built-in Imagegen tool used `Assets/img/ali-raza-logo.png` as the reference for `public/ali-portrait.png`. The cutout extends the arm beyond the original crop. The prompt follows.
+The built-in Imagegen tool used `public/Assets/img/ali-raza-logo.png` as the reference for `public/ali-portrait.png`. The cutout extends the arm beyond the original crop. The prompt follows.
 
 Create a clean transparent cutout of the same adult man from this supplied profile photograph for a personal portfolio website. Preserve his exact identity, facial geometry and expression, glasses and eyes, hairline, pose, white traditional Pakistani shirt, neck and shoulders, and leftward gaze. Keep this original photographic image as faithful as possible. Remove the entire background, including lights, wall and cables. The only visible element should be the man as a waist-up photographic cutout, on transparent background. Use a wider canvas that extends left to show the missing part of his arm and shoulder, so that the edges of both upper arms and his hair are completely visible with a small transparent margin all around except the straight lower edge of the bottom of his torso. Keep all original detail, realistic texture and lighting. Do not add any other graphic elements, outlines, words, props, logos or shadows.

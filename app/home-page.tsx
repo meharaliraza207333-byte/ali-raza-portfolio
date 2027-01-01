@@ -8,7 +8,7 @@ import {
   Plus, ShoppingBag, Sun, X,
 } from "lucide-react";
 import { siGithub, siWhatsapp } from "simple-icons";
-import { cv, email, github, linkedin, whatsapp } from "./projects";
+import { basePath, cv, email, github, linkedin, whatsapp } from "./projects";
 import Work from "./work";
 import ContactForm from "./contact-form";
 
@@ -136,7 +136,7 @@ function Hero() {
         <div className="art" aria-hidden="true">
           <div className="photo-stage">
             <div className="photo-disc" />
-            <Image className="cutout" src="/ali-portrait.png" width={1349} height={1166} preload
+            <Image className="cutout" src={basePath + "/ali-portrait.png"} width={1349} height={1166} preload
               sizes="(max-width: 760px) 90vw, (max-width: 1440px) 45vw, 650px" alt="" />
           </div>
           <div className="signature">
@@ -185,7 +185,7 @@ function Services() {
 function About() {
   return (
     <section className="block wrap split" id="about">
-      <div className="portrait"><img loading="lazy" src="/Assets/img/ali-raza-logo.png" alt="Ali Raza" /></div>
+      <div className="portrait"><img loading="lazy" src={basePath + "/Assets/img/ali-raza-logo.png"} alt="Ali Raza" /></div>
       <div>
         <div className="label">About me</div>
         <h2>I’m Ali Raza<span>.</span></h2>

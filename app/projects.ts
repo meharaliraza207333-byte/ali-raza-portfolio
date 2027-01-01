@@ -2,7 +2,8 @@ export const github = "https://github.com/meharaliraza207333-byte";
 export const linkedin = "https://www.linkedin.com/in/ali-raza-25a255457/";
 export const whatsapp = "https://wa.me/923281132589";
 export const email = "meharaliraza207333@gmail.com";
-export const cv = "/Assets/cv/Ali_Raza_CV_Links_Updated.pdf";
+export const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+export const cv = basePath + "/Assets/cv/Ali_Raza_CV_Links_Updated.pdf";
 
 export const categories = ["All", "WordPress", "Shopify", "PHP", "Next.js & React", "Apps & Games"] as const;
 export type Category = typeof categories[number];

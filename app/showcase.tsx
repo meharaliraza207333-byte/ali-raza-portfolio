@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState, type TouchEvent } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Maximize2, Pause, Play } from "lucide-react";
-import type { Project } from "./projects";
+import { basePath, type Project } from "./projects";
 
 const num = (value: number) => String(value).padStart(2, "0");
 
@@ -10,13 +10,13 @@ export function ProjectArt({ project, mobile = false }: { project: Project; mobi
   if (project.category === "Apps & Games") {
     return (
       <span className={"app-shots " + project.image}>
-        {[0, 1, 2].map(i => <img key={i} src={"/work/" + project.image + i + ".webp"}
+        {[0, 1, 2].map(i => <img key={i} src={basePath + "/work/" + project.image + i + ".webp"}
           loading="lazy" alt={project.name + " screen " + (i + 1)} />)}
       </span>
     );
   }
   return <img className={mobile ? "phone-shot" : "site-shot"} loading="lazy"
-    src={"/work/" + project.image + (mobile ? "-mobile" : "") + ".webp"}
+    src={basePath + "/work/" + project.image + (mobile ? "-mobile" : "") + ".webp"}
     alt={project.name + (mobile ? " on mobile" : " on desktop")} />;
 }
 
